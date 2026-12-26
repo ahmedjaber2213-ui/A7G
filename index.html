@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A7G - اختيار موقع على الخريطة وحفظ المفضلة">
+<meta name="theme-color" content="#7ed9a0">
+<meta property="og:title" content="A7G">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A7G">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>A7G - منتقي المواقع</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237ed9a0'/><text x='16' y='22' font-size='15' font-weight='700' text-anchor='middle' fill='%23114d2c'>A7</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">A7G</span><span class="sub">ملتقى المواقع</span></div>
+  <button id="power" class="power" aria-pressed="false" aria-label="تشغيل أو إيقاف">
+    <span class="dot"></span><span id="powerText">متوقف</span>
+  </button>
+</header>
+
+<main>
+  <div id="map" aria-label="الخريطة"></div>
+  <div class="hint" id="hint">انقر على الخريطة لتثبيت الدبوس</div>
+  <div class="status" id="status">الموقع الحقيقي</div>
+  <button id="locate" class="fab" aria-label="موقعي الحقيقي">⌖</button>
+  <form class="search" id="searchForm" hidden>
+    <input id="searchInput" type="search" placeholder="ابحث عن مكان..." autocomplete="off" aria-label="بحث عن مكان">
+    <button type="submit" class="primary">بحث</button>
+    <p id="searchMsg" class="smsg" hidden></p>
+  </form>
+  <nav class="tools" aria-label="الأدوات">
+    <button id="btnSearch" class="tool" aria-label="البحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>البحث</span></button>
+    <button id="btnTerrain" class="tool" aria-pressed="false" aria-label="التضاريس"><svg viewBox="0 0 24 24"><path d="M3 20l6-11 4 7 3-5 5 9z"/></svg><span id="styleLabel">شوارع</span></button>
+    <button id="btnSaved" class="tool" aria-label="المحفوظات"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>المحفوظات</span></button>
+    <button id="btnSettings" class="tool" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>الإعدادات</span></button>
+    <button id="btnHide" class="tool" aria-pressed="false" aria-label="الإخفاء"><svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></svg><span>الإخفاء</span></button>
+  </nav>
+</main>
+
+<section class="sheet" id="sheet">
+  <button class="handle" id="handle" aria-label="المفضلة"><span></span></button>
+  <div class="sheet-head">
+    <h2>المفضلة</h2>
+    <button id="routeAdd" class="ghost">+ نقطة للمسار (<span id="routeCount">0</span>)</button>
+    <button id="routeClear" class="ghost" hidden>مسح المسار</button>
+    <button id="exportGpx" class="ghost" hidden>تصدير GPX</button>
+  </div>
+  <ul id="favs" class="favs"></ul>
+  <div class="empty" id="empty">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+    <p>لا توجد مواقع مفضلة بعد.</p>
+    <button id="emptyAdd" class="primary" type="button">أضف موقعاً</button>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden>
+  <form class="card" id="form">
+    <h3>حفظ في المفضلة</h3>
+    <p id="coords" class="coords"></p>
+    <input id="name" type="text" maxlength="40" placeholder="اسم الموقع المفضل" required autocomplete="off">
+    <textarea id="note" maxlength="200" rows="2" placeholder="ملاحظة (اختياري)"></textarea>
+    <div class="row">
+      <button type="submit" class="primary">حفظ</button>
+      <button type="button" id="cancel" class="ghost">إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="settings" hidden>
+  <div class="card">
+    <h3>الإعدادات</h3>
+    <div class="col">
+      <button id="setExport" class="ghost">تصدير النقطة بصيغة GPX</button>
+      <button id="setClear" class="ghost">حذف كل المفضلة</button>
+      <button id="setClose" class="primary">إغلاق</button>
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+<script src="extras.js"></script>
+</body>
+</html>
